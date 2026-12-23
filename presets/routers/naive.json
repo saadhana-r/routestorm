@@ -1,0 +1,11 @@
+{
+  "name": "naive",
+  "description": "Deliberately broken control: no health checks, no retries, hides failures",
+  "command": [
+    "routestorm",
+    "naive",
+    "-addr",
+    "127.0.0.1:{port}",
+    "{workers}"
+  ]
+}

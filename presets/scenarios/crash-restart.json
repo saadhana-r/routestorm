@@ -1,0 +1,11 @@
+{
+  "name": "crash-restart",
+  "description": "One engine is killed mid-stream, then restarted",
+  "engines": 3, "rate_per_second": 20, "length_ms": 16000,
+  "tokens": 40, "first_token_ms": 100, "between_token_ms": 20,
+  "deadline_ms": 8000, "detect_budget_ms": 4000, "rejoin_budget_ms": 6000,
+  "faults": [
+    {"at_ms": 3000, "kind": "crash", "engine": 1},
+    {"at_ms": 9000, "kind": "restart", "engine": 1}
+  ]
+}

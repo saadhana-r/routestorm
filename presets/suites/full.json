@@ -1,0 +1,19 @@
+{
+  "name": "full",
+  "description": "Every bundled router against every bundled fault",
+  "runs": [
+    {"router": "naive", "scenario": "baseline", "seeds": [1], "expect": "pass"},
+    {"router": "naive", "scenario": "crash-restart", "seeds": [1], "expect": "fail:failover,integrity,recovery"},
+    {"router": "naive", "scenario": "freeze-resume", "seeds": [1], "expect": "fail:failover,terminates"},
+    {"router": "vllm-fast", "scenario": "baseline", "seeds": [1], "expect": "pass"},
+    {"router": "vllm-cache-aware", "scenario": "baseline", "seeds": [1], "expect": "pass"},
+    {"router": "sgl-fast", "scenario": "baseline", "seeds": [1], "expect": "pass"},
+    {"router": "vllm-defaults", "scenario": "crash-restart", "seeds": [1], "expect": "any"},
+    {"router": "vllm-fast", "scenario": "crash-restart", "seeds": [1, 2, 3], "expect": "any"},
+    {"router": "vllm-fast", "scenario": "freeze-resume", "seeds": [1, 2, 3], "expect": "any"},
+    {"router": "vllm-cache-aware", "scenario": "crash-restart", "seeds": [1, 2, 3], "expect": "any"},
+    {"router": "vllm-cache-aware", "scenario": "freeze-resume", "seeds": [1, 2, 3], "expect": "any"},
+    {"router": "sgl-fast", "scenario": "crash-restart", "seeds": [1, 2, 3], "expect": "any"},
+    {"router": "sgl-fast", "scenario": "freeze-resume", "seeds": [1, 2, 3], "expect": "any"}
+  ]
+}

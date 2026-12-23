@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · RouteStorm</title>
+<style>
+:root { color-scheme: light; --bg:#fff; --ink:#191919; --ink2:#666; --line:#e7e7e7; --ok:#257de0; --failed:#fbb315; --broken:#dc3c3d; --shade:rgba(25,25,25,.07); }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --ok:#338ced; --shade:rgba(255,255,255,.09); } }
+body { margin:0 auto; max-width:1000px; padding:32px 20px 64px; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+h1 { font-size:24px; margin:0; } h2 { font-size:17px; margin:0; display:inline; }
+.muted { color:var(--ink2); } .scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+th,td { text-align:left; padding:6px 12px 6px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--ink2); font-weight:500; } td.n { font-variant-numeric:tabular-nums; }
+a { color:inherit; } code { font-size:12.5px; overflow-wrap:anywhere; }
+details { border-top:1px solid var(--line); padding:14px 0; } summary { cursor:pointer; }
+.verdict { font-weight:600; white-space:nowrap; }
+.verdict::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; background:var(--ink2); }
+.PASS::before { background:#0aac23; } .FAIL::before { background:var(--broken); } .INCONCLUSIVE::before { background:var(--failed); }
+.legend span { margin-right:18px; font-size:13px; color:var(--ink2); }
+.legend i { display:inline-block; width:16px; height:4px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+svg { display:block; width:100%; height:auto; } svg text { fill:var(--ink2); font-size:15px; }
+#tip { position:fixed; pointer-events:none; display:none; max-width:340px; padding:8px 10px; background:var(--bg); border:1px solid var(--line); border-radius:6px; font-size:13px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<h1>{{.Title}}</h1>
+<p class="muted">RouteStorm {{.Version}} · {{.When}} · engines are simulated, routers are real. Results describe router behaviour, not GPU performance.</p>
+<div class="scroll"><table>
+<tr><th>Router</th><th>Scenario</th><th>Seed</th><th>Result</th><th>Broken rules</th><th>Requests failed</th><th>As expected</th></tr>
+{{range $i, $r := .Rows}}<tr><td><a href="#run{{$i}}">{{.Job.Router}}</a></td><td>{{.Job.Scenario.Name}}</td><td class="n">{{.Job.Seed}}</td><td><span class="verdict {{.Verdict}}">{{.Verdict}}</span></td><td>{{range $j, $n := .Rules}}{{if $j}}, {{end}}{{$n}}{{end}}</td><td class="n">{{.Failed}} of {{.Total}}</td><td>{{if .AsExpected}}yes{{else}}<b>no</b>{{end}}</td></tr>
+{{end}}</table></div>
+<p class="muted">Rules: <b>terminates</b> every request ends in time · <b>integrity</b> no missing, repeated or silently cut tokens · <b>failover</b> requests with no response are retried on a healthy replica · <b>recovery</b> no failures outside the detection window · <b>rejoin</b> a returned replica gets traffic.</p>
+
+{{range $i, $r := .Rows}}<details id="run{{$i}}" data-i="{{$i}}">
+<summary><h2>{{.Job.Router}} · {{.Job.Scenario.Name}}</h2> <span class="muted">seed {{.Job.Seed}}</span> &nbsp;<span class="verdict {{.Verdict}}">{{.Verdict}}</span></summary>
+<p class="muted">{{.Job.Scenario.Description}}</p>
+{{if .Err}}<p>Harness error: {{.Err}}</p>{{else}}
+{{if .Report.Inconclusive}}<p>Inconclusive: {{.Report.Inconclusive}}</p>{{end}}
+<div class="legend"><span><i style="background:var(--ok)"></i>Completed</span><span><i style="background:var(--failed)"></i>Failed, allowed by the rules</span><span><i style="background:var(--broken)"></i>Broke a rule</span></div>
+<div class="plot"></div>
+{{if .Report.Violations}}<details><summary>{{len .Report.Violations}} violations</summary><div class="scroll"><table><tr><th>Rule</th><th>Request</th><th>What happened</th></tr>
+{{range .Report.Violations}}<tr><td>{{.Rule}}</td><td>{{.Req}}</td><td>{{.Detail}}</td></tr>
+{{end}}</table></div></details>{{end}}
+{{end}}<p><code>{{.Command}}</code></p>
+</details>
+{{end}}
+<div id="tip"></div>
+<script>
+const charts = {{.Charts}};
+const NS = "http://www.w3.org/2000/svg", W = 960, L = 8, R = 8, T = 28, STEP = 1.5;
+const tip = document.getElementById("tip");
+function el(parent, name, attrs, text) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text;
+  return parent.appendChild(e);
+}
+// One horizontal line per request, in arrival order; shading marks the time an engine was down.
+function draw(box, c) {
+  if (!box || box.firstChild || !c.bars) return;
+  const bottom = T + c.bars.length * STEP, x = ms => L + ms / c.length * (W - L - R);
+  const svg = el(box, "svg", { viewBox: `0 0 ${W} ${bottom + 46}`, role: "img", "aria-label": "Request timeline" });
+  for (const w of c.windows || []) {
+    el(svg, "rect", { x: x(w.s), y: T, width: x(w.e) - x(w.s), height: bottom - T, fill: "var(--shade)" });
+    el(svg, "text", { x: x(w.s), y: T - 8 }, w.l);
+  }
+  for (let s = 0; s * 1000 <= c.length; s += 2) {
+    el(svg, "line", { x1: x(s * 1000), x2: x(s * 1000), y1: T, y2: bottom, stroke: "var(--line)" });
+    el(svg, "text", { x: x(s * 1000), y: bottom + 18, "text-anchor": s ? "middle" : "start" }, s + " s");
+  }
+  el(svg, "text", { x: W / 2, y: bottom + 40, "text-anchor": "middle" }, "Time since start; each line is one request");
+  const order = { ok: 0, failed: 1, broken: 2 };
+  c.bars.map((b, i) => [b, i]).sort((a, b) => order[a[0].k] - order[b[0].k]).forEach(([b, i]) => {
+    const y = T + (i + .5) * STEP;
+    el(svg, "line", { x1: x(b.s), x2: Math.max(x(b.e), x(b.s) + 6), y1: y, y2: y, stroke: `var(--${b.k})`, "stroke-width": b.k === "ok" ? 1 : 2.5 });
+  });
+  svg.addEventListener("mousemove", ev => {
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const at = (p.x - L) / (W - L - R) * c.length, row = (p.y - T) / STEP;
+    let best = null, dist = 8;
+    c.bars.forEach((b, i) => {
+      const d = Math.abs(i + .5 - row) + (at < b.s - 60 || at > b.e + 60 ? 99 : 0) - (b.k === "ok" ? 0 : 2);
+      if (d < dist) { dist = d; best = b; }
+    });
+    tip.style.display = best ? "block" : "none";
+    if (!best) return;
+    tip.textContent = `${best.id}: ${(best.s / 1000).toFixed(2)}–${(best.e / 1000).toFixed(2)} s, ${best.d}`;
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - 360) + "px";
+    tip.style.top = ev.clientY + 14 + "px";
+  });
+  svg.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+const runs = [...document.querySelectorAll("details[data-i]")];
+(runs.find(d => d.querySelector(".FAIL")) || runs[0]).open = true;
+runs.forEach(d => {
+  const show = () => d.open && draw(d.querySelector(".plot"), charts[d.dataset.i]);
+  d.addEventListener("toggle", show); show();
+});
+function openTarget() { const d = location.hash && document.querySelector(location.hash); if (d) { d.open = true; d.scrollIntoView(); } }
+addEventListener("hashchange", openTarget); openTarget();
+</script>
+</body>
+</html>

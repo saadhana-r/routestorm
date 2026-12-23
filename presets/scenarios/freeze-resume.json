@@ -1,0 +1,11 @@
+{
+  "name": "freeze-resume",
+  "description": "One engine stops responding but keeps its connections open, then resumes",
+  "engines": 3, "rate_per_second": 20, "length_ms": 19500,
+  "tokens": 40, "first_token_ms": 100, "between_token_ms": 20,
+  "deadline_ms": 7000, "detect_budget_ms": 5000, "rejoin_budget_ms": 6000,
+  "faults": [
+    {"at_ms": 3000, "kind": "freeze", "engine": 1},
+    {"at_ms": 12000, "kind": "resume", "engine": 1}
+  ]
+}

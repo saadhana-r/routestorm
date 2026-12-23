@@ -1,0 +1,8 @@
+{
+  "name": "baseline",
+  "description": "No faults: everything must succeed",
+  "engines": 3, "rate_per_second": 20, "length_ms": 14000,
+  "tokens": 40, "first_token_ms": 100, "between_token_ms": 20,
+  "deadline_ms": 8000, "detect_budget_ms": 4000, "rejoin_budget_ms": 6000,
+  "faults": []
+}

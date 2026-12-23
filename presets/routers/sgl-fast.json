@@ -1,0 +1,24 @@
+{
+  "name": "sgl-fast",
+  "description": "sgl-router, round-robin, 3 attempts, short timeouts",
+  "command": [
+    "sgl-router",
+    "--model-id",
+    "{model}",
+    "--no-tokenizer",
+    "--port",
+    "{port}",
+    "--policy",
+    "round_robin",
+    "--retry-max-attempts",
+    "3",
+    "--cb-cool-down-secs",
+    "3",
+    "--request-timeout-secs",
+    "2",
+    "--stream-idle-timeout-secs",
+    "2",
+    "--worker-urls",
+    "{workers}"
+  ]
+}

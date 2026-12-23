@@ -1,0 +1,17 @@
+{
+  "name": "vllm-defaults",
+  "description": "vLLM Router, round-robin, default health checks and timeouts",
+  "command": [
+    "vllm-router",
+    "--port",
+    "{port}",
+    "--prometheus-port",
+    "{metrics_port}",
+    "--policy",
+    "round_robin",
+    "--worker-startup-check-interval",
+    "1",
+    "--worker-urls",
+    "{workers}"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "vllm-2-retries",
+  "description": "vllm-fast with at most 2 attempts",
+  "command": [
+    "vllm-router",
+    "--port",
+    "{port}",
+    "--prometheus-port",
+    "{metrics_port}",
+    "--policy",
+    "round_robin",
+    "--retry-max-retries",
+    "2",
+    "--worker-startup-check-interval",
+    "1",
+    "--health-check-interval-secs",
+    "1",
+    "--health-check-timeout-secs",
+    "1",
+    "--health-failure-threshold",
+    "2",
+    "--cb-timeout-duration-secs",
+    "3",
+    "--request-timeout-secs",
+    "3",
+    "--worker-urls",
+    "{workers}"
+  ]
+}

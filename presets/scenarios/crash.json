@@ -1,0 +1,10 @@
+{
+  "name": "crash",
+  "description": "One engine is killed under heavier load and stays down (short run, for many seeds)",
+  "engines": 3, "rate_per_second": 40, "length_ms": 5000,
+  "tokens": 40, "first_token_ms": 100, "between_token_ms": 20,
+  "deadline_ms": 8000, "detect_budget_ms": 2500, "rejoin_budget_ms": 0,
+  "faults": [
+    {"at_ms": 2000, "kind": "crash", "engine": 1}
+  ]
+}

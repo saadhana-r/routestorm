@@ -1,0 +1,10 @@
+{
+  "name": "smoke",
+  "description": "Quick self-check: controls fail, healthy routers pass",
+  "runs": [
+    {"router": "naive", "scenario": "baseline", "seeds": [1], "expect": "pass"},
+    {"router": "naive", "scenario": "crash-restart", "seeds": [1], "expect": "fail:failover,integrity,recovery"},
+    {"router": "vllm-fast", "scenario": "baseline", "seeds": [1], "expect": "pass"},
+    {"router": "sgl-fast", "scenario": "baseline", "seeds": [1], "expect": "pass"}
+  ]
+}
