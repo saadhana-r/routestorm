@@ -36,6 +36,9 @@ the 60-second default the dead worker stays eligible for longer.
 | Round-robin, 2 attempts, `--session-affinity hard` | 40 requests/s | 0 of 12 |
 | sgl-router, 3 attempts | 6 and 40 requests/s | 0 of 24 |
 
+A rerun on 2026-12-25 (Linux without Docker, one experiment at a time) gave the
+same counts except round-robin with 2 attempts: 11 of 12.
+
 The two round-robin rows with 2 attempts isolate the cause: the only change is
 that retries skip workers that already failed.
 
