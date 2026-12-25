@@ -98,13 +98,13 @@ profiles use short health checks and timeouts; see `presets/routers`.
 |---|---|---|
 | Control (deliberately broken) | Fails 3 rules | Fails 2 rules |
 | vLLM Router, round-robin | Passes* | Passes |
-| vLLM Router, cache-aware | Passes | Passes |
+| vLLM Router, cache-aware | Passes* | Fails `terminates` in 1 of 3 |
 | sgl-router, round-robin | Passes | Passes |
 
-\* Usually. **Under round-robin, a vLLM Router retry can return to the engine
-that just failed**, so a request can fail while healthy engines are available.
-It is occasional with default retries and happened in 12 of 12 runs with two
-attempts. See [finding 001](docs/finding-001-retry-same-worker.md).
+\* Usually. **A vLLM Router retry can return to the engine that just failed**, so
+a request can fail while healthy engines are available. With the default policy
+and retries this happened in 5 of 12 runs under light traffic, and in 12 of 12
+runs with two attempts. See [finding 001](docs/finding-001-retry-same-worker.md).
 
 This is not a ranking. The routers have different settings, and three seeds
 cannot rule out rare failures.

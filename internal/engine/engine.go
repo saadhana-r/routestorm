@@ -55,8 +55,27 @@ func Handler(cfg Config, log io.Writer) http.Handler {
 	}
 	mux.HandleFunc("GET /server_info", info)
 	mux.HandleFunc("GET /model_info", info)
+	mux.HandleFunc("POST /tokenize", tokenize)
 	mux.HandleFunc("POST /v1/completions", s.completions)
 	return mux
+}
+
+// tokenize treats every byte as one token. Cache-aware routers need token IDs
+// to match prefixes; without them they fall back to balancing by load.
+func tokenize(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Prompt string `json:"prompt"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	tokens := make([]int, len(body.Prompt))
+	for i := range tokens {
+		tokens[i] = int(body.Prompt[i])
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]any{"tokens": tokens, "count": len(tokens)})
 }
 
 func (s *server) event(kind, req string) {

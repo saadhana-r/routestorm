@@ -216,6 +216,34 @@ func waitHealthy(url string, p *process, limit time.Duration) error {
 	return fmt.Errorf("%s not healthy after %v", url, limit)
 }
 
+// maxStall is the longest pause of the harness itself that a run tolerates.
+// Longer ones would be blamed on the router.
+const maxStall = 500 * time.Millisecond
+
+// watchStalls sleeps in short steps and notes when one takes far too long.
+// The returned function stops it and gives the longest stall over the limit,
+// or zero. Wall time is used because the monotonic clock can stop in sleep.
+func watchStalls(step, limit time.Duration) func() time.Duration {
+	stop, result := make(chan struct{}), make(chan time.Duration)
+	go func() {
+		var worst time.Duration
+		for last := time.Now().Round(0); ; {
+			select {
+			case <-stop:
+				result <- worst
+				return
+			case <-time.After(step):
+			}
+			now := time.Now().Round(0)
+			if d := now.Sub(last); d > limit {
+				worst = max(worst, d)
+			}
+			last = now
+		}
+	}()
+	return func() time.Duration { close(stop); return <-result }
+}
+
 // Run executes the scenario. In routerCmd, {port}, {metrics_port} and {model}
 // are substituted and {workers} becomes one argument per engine URL.
 func Run(s Scenario, routerCmd []string, seed uint64, routerLog io.Writer) (run history.Run, err error) {
@@ -282,6 +310,7 @@ func Run(s Scenario, routerCmd []string, seed uint64, routerLog io.Writer) (run 
 	}
 
 	client.Tokens, client.Deadline = s.Tokens, ms(s.DeadlineMS)
+	stalled := watchStalls(10*time.Millisecond, maxStall)
 	t0 := time.Now()
 	faultErr := make(chan error, 1)
 	go func() {
@@ -297,8 +326,12 @@ func Run(s Scenario, routerCmd []string, seed uint64, routerLog io.Writer) (run 
 		faultErr <- nil
 	}()
 	requests := client.Run(t0, workload.Arrivals(seed, s.RatePerSecond, run.Length))
+	stall := stalled()
 	if err := <-faultErr; err != nil {
 		return run, err
+	}
+	if stall > 0 {
+		return run, fmt.Errorf("this computer paused for %v during the run (asleep or overloaded), so timings are invalid; try again or lower -parallel", stall.Round(time.Millisecond))
 	}
 	select {
 	case <-router.done:

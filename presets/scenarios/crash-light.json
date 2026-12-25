@@ -1,0 +1,10 @@
+{
+  "name": "crash-light",
+  "description": "One engine is killed under light traffic, so a circuit breaker opens late",
+  "engines": 3, "rate_per_second": 6, "length_ms": 7000,
+  "tokens": 40, "first_token_ms": 100, "between_token_ms": 20,
+  "deadline_ms": 8000, "detect_budget_ms": 4000, "rejoin_budget_ms": 0,
+  "faults": [
+    {"at_ms": 2500, "kind": "crash", "engine": 1}
+  ]
+}
