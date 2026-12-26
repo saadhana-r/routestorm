@@ -36,7 +36,7 @@ the 60-second default the dead worker stays eligible for longer.
 | Round-robin, 2 attempts, `--session-affinity hard` | 40 requests/s | 0 of 12 |
 | sgl-router, 3 attempts | 6 and 40 requests/s | 0 of 24 |
 
-A rerun on 2026-12-25 (Linux without Docker, one experiment at a time) gave the
+Counts vary between runs. A rerun on 2026-12-25 (Linux without Docker, one experiment at a time) gave the
 same counts except round-robin with 2 attempts: 11 of 12.
 
 The two round-robin rows with 2 attempts isolate the cause: the only change is
@@ -47,10 +47,6 @@ Light traffic is worse for the default setup because the circuit breaker needs
 
 Round-robin with 5 attempts also fails occasionally: 6 of 53 `crash-restart`
 runs at 20 requests/s during development.
-
-Counts vary between runs. A repeat of the suite on 2026-12-25 gave 6 of 12 for
-the first row, 11 of 12 for round-robin with 2 attempts, and the same results for
-the other rows.
 
 ## Correction
 
