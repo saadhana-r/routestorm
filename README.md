@@ -103,7 +103,7 @@ profiles use short health checks and timeouts; see `presets/routers`.
 
 \* Usually. **A vLLM Router retry can return to the engine that just failed**, so
 a request can fail while healthy engines are available. With the default policy
-and retries this happened in 5 of 12 runs under light traffic, and in 11 or 12 of 12
+and retries this happened in 5 of 12 runs under light traffic, and in 12 of 12
 runs with two attempts. See [finding 001](docs/finding-001-retry-same-worker.md).
 
 This is not a ranking. The routers have different settings, and three seeds
